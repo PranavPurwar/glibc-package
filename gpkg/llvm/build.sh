@@ -1,28 +1,16 @@
 TERMUX_PKG_HOMEPAGE=https://llvm.org/
 TERMUX_PKG_DESCRIPTION="Compiler infrastructure"
 TERMUX_PKG_LICENSE="Apache-2.0, NCSA"
-TERMUX_PKG_LICENSE_FILE="LICENSE.TXT"
+TERMUX_PKG_LICENSE_FILE="llvm/LICENSE.TXT"
 TERMUX_PKG_MAINTAINER="@termux-pacman"
-TERMUX_PKG_VERSION=19.1.3
+TERMUX_PKG_VERSION=23.1.6
 _SOURCE=https://github.com/llvm/llvm-project/releases/download/llvmorg-$TERMUX_PKG_VERSION
-TERMUX_PKG_SRCURL=($_SOURCE/llvm-$TERMUX_PKG_VERSION.src.tar.xz
-		$_SOURCE/cmake-$TERMUX_PKG_VERSION.src.tar.xz
-		$_SOURCE/third-party-$TERMUX_PKG_VERSION.src.tar.xz)
-TERMUX_PKG_SHA256=(11e166d0f291a53cfc6b9e58abd1d7954de32ebc37672987612d3b7075d88411
-		4c55aa6e77fc0e8b759bca2c79ee4fd0ea8c7fab06eeea09310ae1e954a0af5e
-		ec13c6c3466dc88e7b29b47347e2b88337d5b83c778d92e3c4c3acd17d3cc534)
+TERMUX_PKG_SRCURL=$_SOURCE/llvm-project-$TERMUX_PKG_VERSION.src.tar.xz
+TERMUX_PKG_SHA256=d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da
 TERMUX_PKG_DEPENDS="libllvm-glibc, perl-glibc"
 TERMUX_PKG_BUILD_DEPENDS="binutils-libs-glibc, python-glibc"
 TERMUX_PKG_PYTHON_COMMON_DEPS="setuptools"
 TERMUX_PKG_NO_STATICSPLIT=true
-
-termux_step_post_get_source() {
-	for i in cmake third-party; do
-		rm -fr $TERMUX_TOPDIR/$TERMUX_PKG_NAME/${i}
-		mv $TERMUX_PKG_SRCDIR/$i-$TERMUX_PKG_VERSION.src $TERMUX_TOPDIR/$TERMUX_PKG_NAME
-		mv $TERMUX_TOPDIR/$TERMUX_PKG_NAME/$i-$TERMUX_PKG_VERSION.src $TERMUX_TOPDIR/$TERMUX_PKG_NAME/$i
-	done
-}
 
 termux_step_configure() {
 	termux_setup_cmake
@@ -38,7 +26,7 @@ termux_step_configure() {
 		LLVM_TARGET_ARCH="AArch64"
 	fi
 
-	cmake ${TERMUX_PKG_SRCDIR} \
+	cmake ${TERMUX_PKG_SRCDIR}/llvm \
 		-G Ninja \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_FIND_ROOT_PATH=$TERMUX_PREFIX \
@@ -68,7 +56,7 @@ termux_step_configure() {
 
 termux_step_post_make_install() {
 	(
-		cd ${TERMUX_PKG_SRCDIR}/utils/lit
+		cd ${TERMUX_PKG_SRCDIR}/llvm/utils/lit
 		python${TERMUX_PYTHON_VERSION} setup.py install --prefix=$TERMUX_PREFIX -O1
 	)
 }

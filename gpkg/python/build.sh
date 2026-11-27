@@ -3,14 +3,14 @@ TERMUX_PKG_DESCRIPTION="The Python programming language"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="@termux-pacman"
-TERMUX_PKG_VERSION=3.12.9
+TERMUX_PKG_VERSION=3.15.2
 _MAJOR_VERSION="${TERMUX_PKG_VERSION%.*}"
-_SETUPTOOLS_VERSION=69.5.1
+_SETUPTOOLS_VERSION=84.2.1
 TERMUX_PKG_SRCURL=(https://www.python.org/ftp/python/${TERMUX_PKG_VERSION%rc*}/Python-${TERMUX_PKG_VERSION}.tar.xz
 		https://github.com/pypa/setuptools/archive/refs/tags/v${_SETUPTOOLS_VERSION}.tar.gz)
 TERMUX_PKG_SHA256=(
-	7220835d9f90b37c006e9842a8dff4580aaca4318674f947302b8d28f3f81112
-	2cf4ea407b1325c2c85862d13eb31f9b57098b0ae7f94e2258aea4e634f6534f
+	8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de
+	99f6fbe42e4857bf52f43915a9505e2a9d1439f9c7652823a22822fd73d35bb0
 )
 TERMUX_PKG_DEPENDS="libbz2-glibc, libexpat-glibc, gdbm-glibc, libffi-glibc, libnsl-glibc, libxcrypt-glibc, openssl-glibc, zlib-glibc"
 TERMUX_PKG_BUILD_DEPENDS="sqlite-glibc, mpdecimal-glibc, llvm-glibc"
@@ -21,7 +21,7 @@ TERMUX_PKG_BUILD_IN_SRC=true
 termux_step_pre_configure() {
 	rm -rf Modules/expat
 	rm -rf Modules/_decimal/libmpdec
-	sed -e '/tag_build = .post/d' -e '/tag_date = 1/d' -i setuptools-${_SETUPTOOLS_VERSION}/setup.cfg
+	[ -f setuptools-${_SETUPTOOLS_VERSION}/setup.cfg ] && sed -e '/tag_build = .post/d' -e '/tag_date = 1/d' -i setuptools-${_SETUPTOOLS_VERSION}/setup.cfg
 
 	export CFLAGS="${CFLAGS/-O2/-O3} -ffat-lto-objects"
 }

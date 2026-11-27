@@ -9,9 +9,9 @@ Documentation/licenses/COPYING.BSD-3-Clause
 Documentation/licenses/COPYING.BSD-4-Clause-UC
 Documentation/licenses/COPYING.ISC"
 TERMUX_PKG_MAINTAINER="@termux-pacman"
-TERMUX_PKG_VERSION=2.42.1
+TERMUX_PKG_VERSION=2.42.4
 TERMUX_PKG_SRCURL=https://github.com/util-linux/util-linux/archive/refs/tags/v${TERMUX_PKG_VERSION}.zip
-TERMUX_PKG_SHA256=75a930725806c4cafe75637f0940833e8506527093b36c8148d9b6ee020a23b3
+TERMUX_PKG_SHA256=b241a2ebc0d29155bbd7044792090ad39cc5affe71defcfe9b759e3901cb8514
 TERMUX_PKG_DEPENDS="libcap-ng-glibc, ncurses-glibc, zlib-glibc, libpam-glibc, libsmartcols-glibc, bash-glibc"
 TERMUX_PKG_ESSENTIAL=true
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
