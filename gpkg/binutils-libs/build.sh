@@ -13,7 +13,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --build=$TERMUX_HOST_PLATFORM
 --target=$TERMUX_HOST_PLATFORM
 --sysconfdir=${TERMUX_PREFIX}/etc
---with-lib-path=${TERMUX_PREFIX}/lib
+--with-lib-path=${TERMUX_PREFIX}/lib:${TERMUX_PREFIX_CLASSICAL}/arch/lib
 --with-bugurl=https://github.com/termux-pacman/glibc-packages/issues
 --enable-colored-disassembly
 --enable-default-execstack=no
@@ -34,17 +34,18 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --disable-readline
 --disable-sim
 --disable-werror
---with-debuginfod
+--without-debuginfod
 --with-pic
 --with-system-zlib
 "
 
 termux_step_pre_configure() {
+	CFLAGS+=" -std=gnu17"
 	sed -i '/^development=/s/true/false/' ${TERMUX_PKG_SRCDIR}/bfd/development.sh
 }
 
 termux_step_make() {
-	make -O tooldir=$TERMUX_PREFIX
+	make -j ${TERMUX_PKG_MAKE_PROCESSES} -O tooldir=$TERMUX_PREFIX
 }
 
 termux_step_make_install() {

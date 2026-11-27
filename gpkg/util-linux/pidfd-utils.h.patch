@@ -16,7 +16,21 @@
  # if !defined(HAVE_PIDFD_OPEN) && defined(SYS_pidfd_open)
  static inline int pidfd_open(pid_t pid, unsigned int flags)
  {
-@@ -71,17 +62,6 @@
+@@ -54,13 +45,6 @@
+ #  define HAVE_PIDFD_OPEN 1
+ # endif
+ 
+-# if !defined(HAVE_PIDFD_GETFD) && defined(SYS_pidfd_getfd)
+-static inline int pidfd_getfd(int pidfd, int targetfd, unsigned int flags)
+-{
+-	return syscall(SYS_pidfd_getfd, pidfd, targetfd, flags);
+-}
+-#  define HAVE_PIDFD_GETFD 1
+-# endif
+ #endif /* HAVE_SYS_SYSCALL_H */
+ 
+ #if defined(HAVE_PIDFD_OPEN) && defined(HAVE_STATX) && defined(HAVE_STRUCT_STATX)
+@@ -71,35 +55,14 @@
   * Dummy fallbacks for cases when #ifdef HAVE_PIDFD_* makes the code too complex.
   */
  
@@ -34,3 +48,21 @@
  #if !defined(HAVE_PIDFD_OPEN) && !defined(SYS_pidfd_open)
  static inline int pidfd_open(pid_t pid __attribute__((unused)),
  			     unsigned int flags __attribute__((unused)))
+ {
+ 	errno = ENOSYS;
+ 	return -1;
+ }
+ #endif
+-
+-# if !defined(HAVE_PIDFD_GETFD) && !defined(SYS_pidfd_getfd)
+-static inline int pidfd_getfd(int pidfd __attribute__((unused)),
+-			      int targetfd __attribute__((unused)),
+-			      unsigned int flags __attribute__((unused)))
+-{
+-	errno = ENOSYS;
+-	return -1;
+-}
+-#endif
+ 
+ int pfd_is_pidfs(int pidfd);
+ uint64_t pidfd_get_inode(int pidfd);

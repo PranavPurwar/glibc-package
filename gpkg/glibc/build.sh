@@ -8,7 +8,7 @@ TERMUX_PKG_SHA256=37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc6
 TERMUX_PKG_DEPENDS="linux-api-headers-glibc"
 TERMUX_PKG_RECOMMENDS="glibc-runner"
 TERMUX_PKG_NO_STATICSPLIT=true
-TERMUX_PKG_CONFFILES="glibc/etc/gai.conf, glibc/etc/locale.gen"
+TERMUX_PKG_CONFFILES="arch/etc/gai.conf, arch/etc/locale.gen"
 TERMUX_PKG_SEPARATE_SUB_DEPENDS=true
 TERMUX_PKG_BUILD_MULTILIB=true
 
@@ -29,7 +29,7 @@ termux_step_pre_configure() {
 	# installing and configuring scripts for parsing users/groups according to the android standard
 	cp ${TERMUX_PKG_BUILDER_DIR}/{android_passwd_group.*,android_system_user_ids.h} \
 		${TERMUX_PKG_SRCDIR}/nss/
-	bash ${TERMUX_PKG_BUILDER_DIR}/gen-android-ids.sh ${TERMUX_BASE_DIR} \
+	bash ${TERMUX_PKG_BUILDER_DIR}/gen-android-ids.sh ${TERMUX_PREFIX} \
 		${TERMUX_PKG_SRCDIR}/nss/android_ids.h \
 		${TERMUX_PKG_BUILDER_DIR}/android_system_user_ids.h
 
@@ -127,6 +127,15 @@ termux_step_configure() {
 	if [ "$TERMUX_ARCH" != "$TERMUX_REAL_ARCH" ]; then
 		CFLAGS+=" -DMULTILIB_GLIBC"
 	fi
+	local _sysheaders_dir="${TERMUX_PKG_TMPDIR}/sys-headers-${TERMUX_ARCH}"
+	rm -rf "${_sysheaders_dir}"
+	mkdir -p "${_sysheaders_dir}/sys"
+	cp -s "${TERMUX__PREFIX_GLIBC}/include/"* "${_sysheaders_dir}/" 2>/dev/null || ln -s "${TERMUX__PREFIX_GLIBC}/include/"* "${_sysheaders_dir}/"
+	if [ "$TERMUX_ARCH" != "$TERMUX_REAL_ARCH" ] && [ -d "${TERMUX__PREFIX_GLIBC}/${TERMUX__PREFIX__INCLUDE_SUBDIR}/asm" ]; then
+		rm -rf "${_sysheaders_dir}/asm"
+		ln -s "${TERMUX__PREFIX_GLIBC}/${TERMUX__PREFIX__INCLUDE_SUBDIR}/asm" "${_sysheaders_dir}/asm"
+	fi
+	cp ${TERMUX_PKG_BUILDER_DIR}/sdt{,-config}.h "${_sysheaders_dir}/sys/"
 	${TERMUX_PKG_SRCDIR}/configure \
 		--prefix=$TERMUX_PREFIX \
 		--libdir=$TERMUX__PREFIX__LIB_DIR \
@@ -136,6 +145,7 @@ termux_step_configure() {
 		--build=$TERMUX_HOST_PLATFORM \
 		--target=$TERMUX_HOST_PLATFORM \
 		--with-bugurl=https://github.com/termux-pacman/glibc-packages/issues \
+		--with-headers=${_sysheaders_dir} \
 		--with-pkgversion="${_pkgversion}" \
 		--enable-bind-now \
 		--enable-fortify-source \
@@ -150,9 +160,9 @@ termux_step_configure() {
 }
 
 termux_step_make() {
-	make -O
+	make -j ${TERMUX_PKG_MAKE_PROCESSES} -O
 	if [ "$TERMUX_ARCH" = "$TERMUX_REAL_ARCH" ]; then
-		make info
+		make -j ${TERMUX_PKG_MAKE_PROCESSES} info
 	fi
 }
 

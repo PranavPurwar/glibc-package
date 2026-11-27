@@ -5,13 +5,12 @@ TERMUX_PKG_MAINTAINER="@termux-pacman"
 TERMUX_PKG_VERSION=14.2.1
 TERMUX_PKG_REVISION=1
 _COMMIT=a8ee522c5923ba17851e4b71316a2dff19d6368f
-TERMUX_PKG_SRCURL=git+https://sourceware.org/git/gcc
+TERMUX_PKG_SRCURL=git+https://github.com/gcc-mirror/gcc
 TERMUX_PKG_SHA256=ee47c48b656c2fe6e937f99954303f07ef6eab26d40cf70401880cdc2c290b1c
-TERMUX_PKG_GIT_BRANCH="master"
+TERMUX_PKG_GIT_BRANCH="releases/gcc-14"
 #TERMUX_PKG_SRCURL=https://ftp.gnu.org/gnu/gcc/gcc-$TERMUX_PKG_VERSION/gcc-$TERMUX_PKG_VERSION.tar.xz
 #TERMUX_PKG_SHA256=a7b39bc69cbf9e25826c5a60ab26477001f7c08d85cec04bc0e29cabed6f3cc9
 TERMUX_PKG_DEPENDS="glibc"
-TERMUX_PKG_BUILD_DEPENDS="doxygen-glibc"
 TERMUX_PKG_BREAKS="gcc-glibc-libs-dev"
 TERMUX_PKG_REPLACES="gcc-glibc-libs-dev"
 TERMUX_PKG_NO_STATICSPLIT=true
@@ -19,7 +18,7 @@ TERMUX_PKG_SEPARATE_SUB_DEPENDS=true
 TERMUX_PKG_ONLY_INSTALLING=true
 
 termux_step_post_get_source() {
-	git fetch --unshallow
+	git fetch --depth 1 origin $_COMMIT || git fetch --unshallow
 	git checkout $_COMMIT
 
 	local s=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
@@ -36,8 +35,8 @@ termux_step_pre_configure() {
 	echo "${_COMMIT}" > ${TERMUX_PKG_SRCDIR}/gcc/DEV-PHASE
 	CFLAGS=${CFLAGS/-Werror=format-security/}
 	CXXFLAGS=${CXXFLAGS/-Werror=format-security/}
-	CFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
-	CXXFLAGS+=" -I${TERMUX_PREFIX}/include -L${TERMUX_PREFIX}/lib"
+	CFLAGS+=" -std=gnu17 -isystem ${TERMUX_PREFIX}/include -idirafter ${TERMUX_PREFIX_CLASSICAL}/arch/include -L${TERMUX_PREFIX}/lib -L${TERMUX_PREFIX_CLASSICAL}/arch/lib"
+	CXXFLAGS+=" -fno-char8_t -isystem ${TERMUX_PREFIX}/include -idirafter ${TERMUX_PREFIX_CLASSICAL}/arch/include -L${TERMUX_PREFIX}/lib -L${TERMUX_PREFIX_CLASSICAL}/arch/lib"
 }
 
 termux_step_configure() {
@@ -58,6 +57,8 @@ termux_step_configure() {
 		--libexecdir=$TERMUX_PREFIX/lib \
 		--mandir=$TERMUX_PREFIX/share/man \
 		--infodir=$TERMUX_PREFIX/share/info \
+		--with-native-system-header-dir=${TERMUX_PREFIX_CLASSICAL}/arch/include \
+		--with-local-prefix=${TERMUX_PREFIX} \
 		--with-bugurl=https://github.com/termux-pacman/glibc-packages/issues \
 		--with-gmp=$TERMUX_PREFIX \
 		--with-mpfr=$TERMUX_PREFIX \
@@ -82,11 +83,14 @@ termux_step_configure() {
 		--enable-host-shared \
 		--disable-libssp \
 		--disable-libstdcxx-pch \
-		LD_FOR_TARGET=$TERMUX_PREFIX/bin/ld || (cat config.log && exit 1)
+		LD_FOR_TARGET=$TERMUX_PREFIX/bin/ld \
+		CFLAGS_FOR_TARGET="${CFLAGS/-std=gnu17/}" \
+		CXXFLAGS_FOR_TARGET="${CXXFLAGS/-fno-char8_t/}" \
+		LDFLAGS_FOR_TARGET="$LDFLAGS" || (cat config.log && exit 1)
 }
 
 termux_step_make() {
-	make
+	make -j ${TERMUX_PKG_MAKE_PROCESSES}
 }
 
 termux_step_make_install() {

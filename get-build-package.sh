@@ -12,3 +12,5 @@ for i in build-package.sh clean.sh packages x11-packages root-packages scripts n
 done
 
 rm -fr termux-packages
+
+"$(dirname "$0")/scripts-cosmicide/apply-patches.sh"

@@ -31,11 +31,11 @@ termux_step_configure() {
 
 termux_step_make() {
 	make depend
-	make
+	make -j ${TERMUX_PKG_MAKE_PROCESSES}
 }
 
 termux_step_make_install() {
 	make MANDIR=$TERMUX_PREFIX/share/man MANSUFFIX=ssl install_sw install_ssldirs install_man_docs
-	ln -s $TERMUX_PREFIX_CLASSICAL/etc/resolv.conf $TERMUX_PREFIX/etc
-	ln -s $TERMUX_PREFIX_CLASSICAL/etc/hosts $TERMUX_PREFIX/etc
+	ln -sf $TERMUX_PREFIX_CLASSICAL/etc/resolv.conf $TERMUX_PREFIX/etc
+	ln -sf $TERMUX_PREFIX_CLASSICAL/etc/hosts $TERMUX_PREFIX/etc
 }
