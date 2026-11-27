@@ -31,20 +31,20 @@ termux_step_post_make_install() {
 	chmod 644 $TERMUX_PREFIX/lib/libtclstub.a
 
 	# remove buildroot traces
-	local _tclver=8.6
+	local _tclver=${TERMUX_PKG_VERSION%.*}
 	sed -e "s#$TERMUX_PKG_BUILDDIR#$TERMUX_PREFIX/lib#" \
 		-e "s#$TERMUX_PKG_BUILDDIR#$TERMUX_PREFIX/include#" \
 		-e "s#'{$TERMUX_PREFIX/lib} '#'$TERMUX_PREFIX/lib/tcl$_tclver'#" \
 		-i $TERMUX_PREFIX/lib/tclConfig.sh
 
-	local tdbcver=tdbc1.1.10
+	local tdbcver=$(basename "$(dirname "$TERMUX_PREFIX"/lib/tdbc*/tdbcConfig.sh)")
 	sed -e "s#$TERMUX_PKG_BUILDDIR/pkgs/$tdbcver#$TERMUX_PREFIX/lib/$tdbcver#" \
 		-e "s#$TERMUX_PKG_BUILDDIR/pkgs/$tdbcver/generic#$TERMUX_PREFIX/include#" \
 		-e "s#$TERMUX_PKG_BUILDDIR/pkgs/$tdbcver/library#$TERMUX_PREFIX/lib/tcl${TERMUX_PKG_VERSION%.*}#" \
 		-e "s#$TERMUX_PKG_BUILDDIR/pkgs/$tdbcver#$TERMUX_PREFIX/include#" \
 		-i $TERMUX_PREFIX/lib/$tdbcver/tdbcConfig.sh
 
-	local itclver=itcl4.3.2
+	local itclver=$(basename "$(dirname "$TERMUX_PREFIX"/lib/itcl*/itclConfig.sh)")
 	sed -e "s#$TERMUX_PKG_BUILDDIR/pkgs/$itclver#$TERMUX_PREFIX/lib/$itclver#" \
 		-e "s#$TERMUX_PKG_BUILDDIR/pkgs/$itclver/generic#$TERMUX_PREFIX/include#" \
 		-e "s#$TERMUX_PKG_BUILDDIR/pkgs/$itclver#$TERMUX_PREFIX/include#" \
