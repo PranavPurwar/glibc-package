@@ -3,11 +3,8 @@ TERMUX_PKG_DESCRIPTION="Utilities for manipulating filesystem extended attribute
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux-pacman"
 TERMUX_PKG_VERSION=2.6.0
-TERMUX_PKG_SRCURL=git+https://https.git.savannah.gnu.org/git/attr.git
+TERMUX_PKG_SRCURL=https://download.savannah.nongnu.org/releases/attr/attr-${TERMUX_PKG_VERSION}.tar.xz
+TERMUX_PKG_SHA256=6c8a2148a7b85043b68492bce43316b0e2e214fc4e628c7ede078e76e216330b
 TERMUX_PKG_DEPENDS="glibc, gcc-libs-glibc"
 TERMUX_PKG_BUILD_DEPENDS="gettext-glibc"
 TERMUX_PKG_BUILD_IN_SRC=true
-
-termux_step_pre_configure() {
-	./autogen.sh
-}
