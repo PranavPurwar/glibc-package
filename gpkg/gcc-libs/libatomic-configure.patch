@@ -10,6 +10,15 @@
    $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
    test $ac_status = 0; }; }; then :
    ac_retval=0
+@@ -1902,7 +1901,7 @@
+ ac_fn_c_compute_int ()
+ {
+   as_lineno=${as_lineno-"$1"} as_lineno_stack=as_lineno_stack=$as_lineno_stack
+-  if test "$cross_compiling" = yes; then
++  if true; then
+     # Depending upon the size, compute the lo and hi bounds.
+ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+ /* end confdefs.h.  */
 @@ -3949,8 +3948,7 @@
  esac
  eval ac_try_echo="\"\$as_me:${as_lineno-$LINENO}: $ac_try_echo\""
@@ -20,3 +29,12 @@
    $as_echo "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
    test $ac_status = 0; }; }; then
      cross_compiling=no
+@@ -15877,7 +15875,7 @@
+   { $as_echo "$as_me:${as_lineno-$LINENO}: checking for shared libgcc" >&5
+ $as_echo_n "checking for shared libgcc... " >&6; }
+   ac_save_CFLAGS="$CFLAGS"
+-  CFLAGS=' -lgcc_s'
++  CFLAGS=' -lgcc_s -fno-link-libatomic'
+   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+ /* end confdefs.h.  */
+ 
